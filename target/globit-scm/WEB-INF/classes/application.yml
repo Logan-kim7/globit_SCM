@@ -1,0 +1,74 @@
+# =====================================================================
+#  GLOBIT SCM 시스템 설정 파일
+#  ---------------------------------------------------------------------
+#  ★ 운영에 필요한 설정은 거의 모두 이 파일에 모아 두었습니다.
+#    여기 값만 바꾸면 코드를 수정하지 않아도 동작이 바뀝니다.
+#  (인수인계 받으신 분은 이 파일과 README.md 를 먼저 읽어주세요)
+# =====================================================================
+
+server:
+  port: 8080          # 웹 서버 포트. 다른 포트를 쓰려면 숫자만 바꾸세요. (예: 80, 8090)
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true     # 한글 깨짐 방지
+
+spring:
+  # ---------------------------------------------------------------
+  #  데이터베이스 접속 정보
+  #  기본값은 H2 임베디드(파일)입니다. 별도 DB 설치가 필요 없습니다.
+  #  DB 파일은 프로젝트 폴더 아래 ./data/globit_scm.mv.db 로 저장됩니다.
+  #
+  #  ▶ 나중에 MySQL/MariaDB 로 바꾸려면 아래 4줄만 교체하세요.
+  #    (자세한 예시는 README.md 의 "DB 교체 방법" 참고)
+  #    url:      jdbc:mysql://localhost:3306/globit_scm?serverTimezone=Asia/Seoul
+  #    username: globit
+  #    password: 비밀번호
+  #    driver-class-name: com.mysql.cj.jdbc.Driver   (+ pom.xml 에 MySQL 드라이버 추가)
+  # ---------------------------------------------------------------
+  datasource:
+    url: jdbc:h2:file:./data/globit_scm;AUTO_SERVER=TRUE;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  # 앱 시작 시 schema.sql(테이블), data.sql(기본 데이터) 를 항상 실행
+  sql:
+    init:
+      mode: always
+
+  # H2 웹 콘솔 (개발 중 데이터 확인용). 접속: http://localhost:8080/h2-console
+  # 운영 배포 시에는 보안을 위해 enabled 를 false 로 바꾸는 것을 권장합니다.
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # JSP 화면 파일 위치 설정 (/WEB-INF/views/ 폴더의 .jsp)
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+
+  # 파일 업로드(제품 사진) 용량 제한
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# MyBatis 설정 (XML Mapper 위치, 카멜케이스 자동 매핑)
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.globit.scm.domain
+  configuration:
+    map-underscore-to-camel-case: true   # DB의 part_no -> 자바의 partNo 로 자동 매핑
+
+# ---------------------------------------------------------------
+#  GLOBIT 전용 설정 (화면 표시·동작에 사용)
+#  GlobitProperties.java 로 연결되어 코드에서 하드코딩하지 않습니다.
+# ---------------------------------------------------------------
+globit:
+  company-name: GLOBIT       # 회사명 (화면 상단 로고/제목)
+  office-name: 전남사업실     # 소속 사업소
+  upload-dir: ./upload       # 제품 사진을 저장할 폴더 (없으면 자동 생성)
+  page-size: 15              # 입출고 테이블에 한 번에 보일 행 수

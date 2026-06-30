@@ -1,0 +1,36 @@
+{
+  "groups": [
+    {
+      "name": "globit",
+      "type": "com.globit.scm.config.GlobitProperties",
+      "sourceType": "com.globit.scm.config.GlobitProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "globit.company-name",
+      "type": "java.lang.String",
+      "sourceType": "com.globit.scm.config.GlobitProperties",
+      "defaultValue": "GLOBIT"
+    },
+    {
+      "name": "globit.office-name",
+      "type": "java.lang.String",
+      "sourceType": "com.globit.scm.config.GlobitProperties",
+      "defaultValue": "전남사업실"
+    },
+    {
+      "name": "globit.page-size",
+      "type": "java.lang.Integer",
+      "sourceType": "com.globit.scm.config.GlobitProperties",
+      "defaultValue": 15
+    },
+    {
+      "name": "globit.upload-dir",
+      "type": "java.lang.String",
+      "sourceType": "com.globit.scm.config.GlobitProperties",
+      "defaultValue": ".\/upload"
+    }
+  ],
+  "hints": []
+}

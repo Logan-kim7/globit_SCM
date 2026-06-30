@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 활동 로그(activity_log) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.ActivityLogMapper">
+
+    <!-- 로그 1건 기록. created_at 은 DB 기본값(CURRENT_TIMESTAMP) 으로 자동 입력된다. -->
+    <insert id="insertLog" parameterType="ActivityLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activity_log (username, action, detail)
+        VALUES (#{username}, #{action}, #{detail})
+    </insert>
+
+    <!-- 전체 로그 목록 (최신 기록이 위로 오도록 내림차순) -->
+    <select id="findAllLogs" resultType="ActivityLog">
+        SELECT id, username, action, detail, created_at
+        FROM activity_log
+        ORDER BY id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 소모량(출고) 통계 SQL -->
+<mapper namespace="com.globit.scm.mapper.ConsumptionMapper">
+
+    <!--
+        기간 단위(unit)에 따라 날짜를 묶는 기준을 정한다.
+        - DAY   : 2026-06-02 (일간)
+        - MONTH : 2026-06    (월간)
+        - YEAR  : 2026       (년간)
+        ※ FORMATDATETIME 은 H2 함수. MySQL 로 옮기면 DATE_FORMAT 으로 바꾸세요.
+    -->
+    <sql id="periodExpr">
+        <choose>
+            <when test="unit == 'DAY'">FORMATDATETIME(h.created_at, 'yyyy-MM-dd')</when>
+            <when test="unit == 'MONTH'">FORMATDATETIME(h.created_at, 'yyyy-MM')</when>
+            <otherwise>FORMATDATETIME(h.created_at, 'yyyy')</otherwise>
+        </choose>
+    </sql>
+
+    <!-- 전체 소모량 (기간별 출고 합계) -->
+    <select id="findTotalConsumption" resultType="ConsumptionRow">
+        SELECT
+            <include refid="periodExpr"/> AS period,
+            SUM(h.quantity) AS total_out
+        FROM stock_history h
+        WHERE h.type = 'OUT'
+        GROUP BY <include refid="periodExpr"/>
+        ORDER BY period DESC
+    </select>
+
+    <!-- 부품별 소모량 (기간 + 제품별 출고 합계) -->
+    <select id="findConsumptionByProduct" resultType="ConsumptionRow">
+        SELECT
+            <include refid="periodExpr"/> AS period,
+            p.part_no      AS part_no,
+            p.name         AS product_name,
+            SUM(h.quantity) AS total_out
+        FROM stock_history h
+        JOIN product p ON p.id = h.product_id
+        WHERE h.type = 'OUT'
+        <if test="productId != null">
+            AND h.product_id = #{productId}
+        </if>
+        GROUP BY <include refid="periodExpr"/>, p.part_no, p.name
+        ORDER BY period DESC, p.part_no
+    </select>
+
+</mapper>

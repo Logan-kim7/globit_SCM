@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- BOM(자재명세서) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.BomMapper">
+
+    <!-- ================= BOM 헤더 ================= -->
+
+    <insert id="insertBom" parameterType="Bom"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bom (title, description, created_by)
+        VALUES (#{title}, #{description}, #{createdBy})
+    </insert>
+
+    <!-- 목록: 부품 개수와 총액(=(단가+부가세)*수량 + 배송비 합)을 함께 계산 -->
+    <select id="findAllBoms" resultType="Bom">
+        SELECT b.id, b.title, b.description, b.created_by, b.created_at,
+               COALESCE(m.name, b.created_by) AS created_by_name,
+               (SELECT COUNT(*) FROM bom_item bi WHERE bi.bom_id = b.id) AS item_count,
+               COALESCE((
+                   SELECT SUM((bi.unit_price + bi.vat) * bi.quantity + bi.shipping_fee)
+                   FROM bom_item bi WHERE bi.bom_id = b.id
+               ), 0) AS total_amount
+        FROM bom b
+        LEFT JOIN member m ON m.username = b.created_by
+        ORDER BY b.id DESC
+    </select>
+
+    <select id="findBomById" parameterType="long" resultType="Bom">
+        SELECT b.id, b.title, b.description, b.created_by, b.created_at,
+               COALESCE(m.name, b.created_by) AS created_by_name
+        FROM bom b
+        LEFT JOIN member m ON m.username = b.created_by
+        WHERE b.id = #{id}
+    </select>
+
+    <update id="updateBom">
+        UPDATE bom
+        SET title = #{title}, description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteBom" parameterType="long">
+        DELETE FROM bom WHERE id = #{id}
+    </delete>
+
+    <!-- ================= BOM 부품(라인) ================= -->
+
+    <insert id="insertItem" parameterType="BomItem"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bom_item (bom_id, product_id, quantity, unit_price, vat, shipping_fee, remark)
+        VALUES (#{bomId}, #{productId}, #{quantity}, #{unitPrice}, #{vat}, #{shippingFee}, #{remark})
+    </insert>
+
+    <!-- 제품 정보 조인 + 현재 재고(입고합-출고합) 계산 -->
+    <select id="findItemsByBomId" parameterType="long" resultType="BomItem">
+        SELECT bi.id, bi.bom_id, bi.product_id, bi.quantity, bi.unit_price, bi.vat, bi.shipping_fee, bi.remark,
+               p.part_no      AS part_no,
+               p.name         AS product_name,
+               p.category     AS category,
+               p.purchase_url AS purchase_url,
+               p.photo_path   AS photo_path,
+               COALESCE((
+                   SELECT SUM(CASE WHEN h.type = 'IN' THEN h.quantity ELSE -h.quantity END)
+                   FROM stock_history h WHERE h.product_id = bi.product_id
+               ), 0) AS stock
+        FROM bom_item bi
+        JOIN product p ON p.id = bi.product_id
+        WHERE bi.bom_id = #{bomId}
+        ORDER BY bi.id ASC
+    </select>
+
+    <select id="findItemById" parameterType="long" resultType="BomItem">
+        SELECT id, bom_id, product_id, quantity, unit_price, vat, shipping_fee, remark
+        FROM bom_item
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateItem">
+        UPDATE bom_item
+        SET quantity = #{quantity}, shipping_fee = #{shippingFee}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateItemRemark">
+        UPDATE bom_item
+        SET remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteItem" parameterType="long">
+        DELETE FROM bom_item WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteItemsByBomId" parameterType="long">
+        DELETE FROM bom_item WHERE bom_id = #{bomId}
+    </delete>
+
+</mapper>

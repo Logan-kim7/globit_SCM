@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 제품(product) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.ProductMapper">
+
+    <!-- 제품 등록 -->
+    <insert id="insertProduct" parameterType="Product"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product
+            (part_no, name, photo_path, purchase_url, unit_price, vat, shipping_fee,
+             total_amount, category, storage_area, created_by)
+        VALUES
+            (#{partNo}, #{name}, #{photoPath}, #{purchaseUrl}, #{unitPrice}, #{vat}, #{shippingFee},
+             #{totalAmount}, #{category}, #{storageArea}, #{createdBy})
+    </insert>
+
+    <!-- 전체 제품 목록 (최신 등록순) -->
+    <select id="findAll" resultType="Product">
+        SELECT id, part_no, name, photo_path, purchase_url, unit_price, vat, shipping_fee,
+               total_amount, category, storage_area, created_by, created_at
+        FROM product
+        ORDER BY id DESC
+    </select>
+
+    <!-- 제품 1건 조회 -->
+    <select id="findById" parameterType="long" resultType="Product">
+        SELECT id, part_no, name, photo_path, purchase_url, unit_price, vat, shipping_fee,
+               total_amount, category, storage_area, created_by, created_at
+        FROM product
+        WHERE id = #{id}
+    </select>
+
+    <!-- 카테고리 목록(중복 제거). 검색 화면의 카테고리 선택 박스에 사용 -->
+    <select id="findCategories" resultType="string">
+        SELECT DISTINCT category
+        FROM product
+        WHERE category IS NOT NULL AND category <![CDATA[ <> ]]> ''
+        ORDER BY category
+    </select>
+
+</mapper>

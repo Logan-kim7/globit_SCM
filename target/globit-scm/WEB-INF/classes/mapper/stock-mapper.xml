@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 입출고(stock_history) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.StockMapper">
+
+    <!-- 입고/출고 이력 등록 -->
+    <insert id="insertHistory" parameterType="StockHistory"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stock_history (product_id, type, quantity, created_by)
+        VALUES (#{productId}, #{type}, #{quantity}, #{createdBy})
+    </insert>
+
+    <!--
+        입출고 목록 화면용 행 조회.
+        - 각 제품의 현재 재고 = (입고 합) - (출고 합)
+        - 최근 이력(type, 수량) = 가장 최근(id 큰) 1건
+        - 검색어(keyword)와 카테고리(category)로 걸러낸다.
+    -->
+    <select id="findStockRows" resultType="StockRow">
+        SELECT
+            p.id        AS product_id,
+            p.part_no   AS part_no,
+            p.name      AS name,
+            p.category  AS category,
+            COALESCE((
+                SELECT SUM(CASE WHEN h.type = 'IN' THEN h.quantity ELSE -h.quantity END)
+                FROM stock_history h
+                WHERE h.product_id = p.id
+            ), 0) AS stock,
+            (
+                SELECT h2.type
+                FROM stock_history h2
+                WHERE h2.product_id = p.id
+                ORDER BY h2.id DESC
+                LIMIT 1
+            ) AS last_type,
+            COALESCE((
+                SELECT h3.quantity
+                FROM stock_history h3
+                WHERE h3.product_id = p.id
+                ORDER BY h3.id DESC
+                LIMIT 1
+            ), 0) AS last_quantity
+        FROM product p
+        WHERE 1 = 1
+        <!-- 검색어가 있으면 부품번호 또는 제품명에서 찾는다 -->
+        <if test="keyword != null and keyword != ''">
+            AND (p.part_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <!-- 카테고리를 골랐고 '전체'가 아니면 해당 카테고리만 -->
+        <if test="category != null and category != '' and category != '전체'">
+            AND p.category = #{category}
+        </if>
+        ORDER BY p.id DESC
+    </select>
+
+    <!-- 특정 제품의 현재 재고 -->
+    <select id="getStock" parameterType="long" resultType="int">
+        SELECT COALESCE(SUM(CASE WHEN type = 'IN' THEN quantity ELSE -quantity END), 0)
+        FROM stock_history
+        WHERE product_id = #{productId}
+    </select>
+
+    <!-- 특정 제품의 최근 입출고 이력 (최신순) -->
+    <select id="findRecentHistory" resultType="StockHistory">
+        SELECT
+            h.id,
+            h.product_id,
+            h.type,
+            h.quantity,
+            h.created_by,
+            h.created_at,
+            p.part_no   AS part_no,
+            p.name      AS product_name
+        FROM stock_history h
+        JOIN product p ON p.id = h.product_id
+        WHERE h.product_id = #{productId}
+        ORDER BY h.id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- =========================================================
+         GLOBIT 사내 SCM(자재/재고 관리) 시스템
+         - Spring Boot 3 + MyBatis + JSP + H2
+         - 초급 개발자도 쉽게 수정할 수 있도록 단순하게 구성
+         ========================================================= -->
+
+    <!-- Spring Boot 부모 설정 (버전 한 곳에서 관리됨) -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.globit</groupId>
+    <artifactId>globit-scm</artifactId>
+    <version>1.0.0</version>
+
+    <!-- JSP 를 사용하려면 war 로 패키징해야 한다 (jar 에서는 JSP 동작 안 함) -->
+    <packaging>war</packaging>
+
+    <name>globit-scm</name>
+    <description>GLOBIT 전남사업실 SCM 시스템</description>
+
+    <properties>
+        <!-- 설치된 JDK 버전에 맞춤 -->
+        <java.version>21</java.version>
+        <!-- MyBatis 스프링부트 연동 버전 -->
+        <mybatis.version>3.0.3</mybatis.version>
+    </properties>
+
+    <dependencies>
+        <!-- 웹(Spring MVC) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- MyBatis (XML Mapper 사용) -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>${mybatis.version}</version>
+        </dependency>
+
+        <!-- H2 데이터베이스 (임베디드, 파일 모드) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+        </dependency>
+
+        <!-- 비밀번호 암호화(BCrypt) 용도. spring-security-crypto 만 사용 (보안필터는 쓰지 않음) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- ===== JSP 사용을 위한 의존성 ===== -->
+        <!-- 내장 톰캣에서 JSP(Jasper) 를 처리 -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- JSTL (Jakarta EE 9+ 좌표) -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+        </dependency>
+
+        <!-- 외부 톰캣에 war 로 배포할 때 필요 (내장 톰캣과 중복되지 않도록 provided) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 설정파일(application.yml) 자동완성 도우미 (선택) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- 테스트 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- 최종 산출물 이름: globit-scm.war -->
+        <finalName>globit-scm</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

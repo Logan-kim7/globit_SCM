@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 회원(member) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.MemberMapper">
+
+    <!-- 회원 등록. 생성된 id 를 member 객체에 다시 채워준다. -->
+    <insert id="insertMember" parameterType="Member"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member (username, password, emp_no, phone, address, position, duty, dept, role)
+        VALUES (#{username}, #{password}, #{empNo}, #{phone}, #{address}, #{position}, #{duty}, #{dept}, #{role})
+    </insert>
+
+    <!-- 아이디로 회원 조회 -->
+    <select id="findByUsername" parameterType="string" resultType="Member">
+        SELECT id, username, password, emp_no, phone, address, position, duty, dept, role, created_at
+        FROM member
+        WHERE username = #{username}
+    </select>
+
+    <!-- 아이디 중복 개수 -->
+    <select id="countByUsername" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM member
+        WHERE username = #{username}
+    </select>
+
+    <!-- 전체 회원 목록 (관리자 페이지 권한 관리용) -->
+    <select id="findAllMembers" resultType="Member">
+        SELECT id, username, emp_no, phone, address, position, duty, dept, role, created_at
+        FROM member
+        ORDER BY id ASC
+    </select>
+
+    <!-- 권한 변경 -->
+    <update id="updateRole">
+        UPDATE member
+        SET role = #{role}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

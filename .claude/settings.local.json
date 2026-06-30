@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat /c/Users/user/.claude/projects/c--dev-workspace-globit-scm/memory/MEMORY.md 2>/dev/null || echo \"NO MEMORY.md\")",
+      "Read(//c/Users/user/.claude/projects/c--dev-workspace-globit-scm/memory/**)",
+      "Bash(java -version)",
+      "Bash(mvn -version)",
+      "Bash(mvn -q compile)",
+      "Bash(mvn -q -DskipTests package)",
+      "Bash(timeout 90 mvn -q spring-boot:run)",
+      "Bash(mvn -q spring-boot:run)",
+      "Bash(break)",
+      "Bash(curl -s -o /dev/null -w \"GET / -> %{http_code} \\(redirect: %{redirect_url}\\)\\\\n\" http://localhost:8080/)",
+      "Bash(curl -s -o /dev/null -w \"GET /login -> %{http_code}\\\\n\" http://localhost:8080/login)",
+      "PowerShell($conns = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue; if \\($conns\\) { $conns.OwningProcess | Select-Object -Unique | ForEach-Object { $p = Get-Process -Id $_ -ErrorAction SilentlyContinue; if \\($p\\) { Write-Output \\(\"Killing PID {0} \\({1}\\)\" -f $p.Id, $p.ProcessName\\); Stop-Process -Id $p.Id -Force } } } else { Write-Output \"No process listening on 8080\" }; Start-Sleep -Milliseconds 800; if \\(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue\\) { Write-Output \"STILL IN USE\" } else { Write-Output \"PORT FREE\" })",
+      "Bash(curl -s -o /dev/null -w \"GET /css/style.css -> %{http_code} \\(%{size_download} bytes\\)\\\\n\" http://localhost:8080/css/style.css)",
+      "Bash(curl -s http://localhost:8080/login)",
+      "Bash(curl -s -o /dev/null -w \"GET /consumption/stats -> %{http_code}\\\\n\" http://localhost:8080/consumption/stats)",
+      "PowerShell($c = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue; if \\($c\\) { $c.OwningProcess | Select-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }; Start-Sleep -Milliseconds 800; if \\(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue\\) { \"STILL IN USE\" } else { \"PORT FREE\" })",
+      "Bash(mvn -q -DskipTests compile)",
+      "Bash(echo \"COMPILE_DONE_EXIT_$?\")",
+      "Bash(echo \"EXIT_$?\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{size_download}\\\\n\" http://localhost:8080/css/style.css)"
+    ]
+  }
+}

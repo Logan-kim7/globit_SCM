@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 제품(product) 관련 SQL -->
+<mapper namespace="com.globit.scm.mapper.ProductMapper">
+
+    <!-- 제품 등록 -->
+    <insert id="insertProduct" parameterType="Product"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product
+            (part_no, name, photo_path, purchase_url, unit_price, vat, shipping_fee,
+             total_amount, category, storage_area, min_stock, created_by)
+        VALUES
+            (#{partNo}, #{name}, #{photoPath}, #{purchaseUrl}, #{unitPrice}, #{vat}, #{shippingFee},
+             #{totalAmount}, #{category}, #{storageArea}, #{minStock}, #{createdBy})
+    </insert>
+
+    <!-- 전체 제품 목록 (최신 등록순). 부품 선택 박스 등에서 사용 -->
+    <select id="findAll" resultType="Product">
+        SELECT p.id, p.part_no, p.name, p.photo_path, p.purchase_url, p.unit_price, p.vat, p.shipping_fee,
+               p.total_amount, p.category, p.storage_area, p.min_stock, p.created_by, p.created_at,
+               COALESCE(m.name, p.created_by) AS created_by_name
+        FROM product p
+        LEFT JOIN member m ON m.username = p.created_by
+        ORDER BY p.id DESC
+    </select>
+
+    <!--
+        제품 목록 화면용 조회.
+        - 현재 재고(stock) = (입고합 - 출고합)
+        - 작성인 이름(created_by_name) = member.name (없으면 아이디)
+        - 검색어/카테고리로 필터
+    -->
+    <select id="findForList" resultType="Product">
+        SELECT p.id, p.part_no, p.name, p.photo_path, p.purchase_url, p.unit_price, p.vat, p.shipping_fee,
+               p.total_amount, p.category, p.storage_area, p.min_stock, p.created_by, p.created_at,
+               COALESCE(m.name, p.created_by) AS created_by_name,
+               COALESCE((
+                   SELECT SUM(CASE WHEN h.type = 'IN' THEN h.quantity ELSE -h.quantity END)
+                   FROM stock_history h
+                   WHERE h.product_id = p.id
+               ), 0) AS stock
+        FROM product p
+        LEFT JOIN member m ON m.username = p.created_by
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (p.part_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="category != null and category != '' and category != '전체'">
+            AND p.category = #{category}
+        </if>
+        ORDER BY p.id DESC
+    </select>
+
+    <!-- 제품 1건 조회 (수정 화면용) -->
+    <select id="findById" parameterType="long" resultType="Product">
+        SELECT id, part_no, name, photo_path, purchase_url, unit_price, vat, shipping_fee,
+               total_amount, category, storage_area, min_stock, created_by, created_at
+        FROM product
+        WHERE id = #{id}
+    </select>
+
+    <!-- 제품 수정. 사진은 새로 올렸을 때만 바꾸도록 photo_path 가 있을 때만 갱신한다. -->
+    <update id="updateProduct" parameterType="Product">
+        UPDATE product
+        SET part_no      = #{partNo},
+            name         = #{name},
+            purchase_url = #{purchaseUrl},
+            unit_price   = #{unitPrice},
+            vat          = #{vat},
+            shipping_fee = #{shippingFee},
+            total_amount = #{totalAmount},
+            category     = #{category},
+            storage_area = #{storageArea},
+            min_stock    = #{minStock}
+            <if test="photoPath != null and photoPath != ''">
+                , photo_path = #{photoPath}
+            </if>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 제품 삭제 -->
+    <delete id="deleteProduct" parameterType="long">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <!-- 제품 삭제 시 관련 입출고 이력도 함께 삭제 -->
+    <delete id="deleteHistoryByProductId" parameterType="long">
+        DELETE FROM stock_history WHERE product_id = #{productId}
+    </delete>
+
+    <!-- 카테고리 목록(중복 제거). 검색 화면의 카테고리 선택 박스에 사용 -->
+    <select id="findCategories" resultType="string">
+        SELECT DISTINCT category
+        FROM product
+        WHERE category IS NOT NULL AND category <![CDATA[ <> ]]> ''
+        ORDER BY category
+    </select>
+
+</mapper>
